@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick reference — roles &amp; structured output</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main>
+  <p class="eyebrow">Quick reference · print me</p>
+  <h1>Roles &amp; structured output</h1>
+  <p class="mission">Authority, data, contract — and what happens when the contract breaks.</p>
+
+  <table>
+    <caption>Message roles</caption>
+    <thead><tr><th>Role</th><th>Content</th><th>Authority</th></tr></thead>
+    <tbody>
+      <tr><td>System</td><td>Defensive rules, technique, domain, style</td><td>Highest — always built first</td></tr>
+      <tr><td>User</td><td>Task, role, difficulty, escaped data blocks, answer, chat</td><td>Data only</td></tr>
+      <tr><td>Assistant</td><td>Model reply: JSON or Coach text</td><td>None until validated</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Primary schemas</h2>
+  <ul>
+    <li><strong>QuestionSet</strong> — <code>role</code> plus questions with <code>id</code>, <code>category</code>, <code>difficulty</code>, <code>question</code>, <code>why</code>, <code>answer_points</code>.</li>
+    <li><strong>AnswerEvaluation</strong> — <code>score</code> (0–100), <code>summary</code>, <code>strengths</code>, <code>gaps</code>, <code>improved_answer</code>, <code>next_steps</code>.</li>
+    <li>Also defined: <strong>InterviewRubric</strong> and opt-in <strong>JudgeScore</strong>. The course asks for two formats; the app has two primary plus two optional.</li>
+  </ul>
+
+  <h2>Score bands</h2>
+  <table>
+    <thead><tr><th>Band</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td>0–20</td><td>Does not answer the question, off-topic or invents facts</td></tr>
+      <tr><td>21–50</td><td>Mentions the topic but misses what was asked</td></tr>
+      <tr><td>51–75</td><td>Answers with clear gaps or unsupported claims</td></tr>
+      <tr><td>76–90</td><td>Direct, correct, specific support</td></tr>
+      <tr><td>91–100</td><td>Complete, accurate, well-evidenced</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Parse and repair</h2>
+  <ul>
+    <li>Accepted: bare JSON object, fenced object, short preamble before the object.</li>
+    <li>Rejected: arrays, empty replies, invalid JSON, missing or invalid keys.</li>
+    <li>Rubric/evaluation validation failure: one repair call with the reason; second failure reports the field.</li>
+    <li>Cap truncation is reported as truncation, not repaired as schema failure.</li>
+    <li>No invented result.</li>
+  </ul>
+
+  <h2>Review one-liners</h2>
+  <ul>
+    <li>“System carries authority; user carries escaped data; assistant carries an untrusted reply.”</li>
+    <li>“The JSON shape is a parsing contract, not a truth guarantee.”</li>
+    <li>“A low score is expected for an irrelevant answer — the bands make that explicit.”</li>
+    <li>“We repair once with the validation reason, then show a specific error.”</li>
+  </ul>
+
+  <h2>Evidence boundary</h2>
+  <p>Sources: <a href="../../docs/user/USER_MANUAL.md">USER_MANUAL.md §9</a>, <a href="../../docs/reference/PROMPTS.md">PROMPTS.md</a>, <a href="../../src/interview_practice/prompts/schemas.py">schemas.py</a> and <a href="../../src/interview_practice/prompts/_lib/templates.py">templates.py</a>. Scores are model judgements on a heuristic rubric, not hiring decisions or calibrated probabilities.</p>
+
+  <footer>
+    <p><a href="../lessons/0004-roles-and-structured-output.html">Lesson 0004</a> · <a href="../lessons/0003-guardrails-and-injection.html">Lesson 0003</a> · <a href="../MISSION.md">Mission</a></p>
+  </footer>
+</main>
+</body>
+</html>

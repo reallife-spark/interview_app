@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick reference — prompt techniques</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main>
+  <p class="eyebrow">Quick reference · print me</p>
+  <h1>Prompt techniques</h1>
+  <p class="mission">Six variants, one parsing default, and the limits of the ranking.</p>
+
+  <table>
+    <caption>Use cases from <code>PROMPTS.md</code></caption>
+    <thead>
+      <tr><th>Technique</th><th>Use when</th><th>Strength</th><th>Weakness</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Zero-shot</td><td>Clean baseline</td><td>Cheap, no overfit</td><td>Shallow coverage</td></tr>
+      <tr><td>Role / persona</td><td>Hiring-manager bar</td><td>Specific, realistic</td><td>Can become theatre</td></tr>
+      <tr><td>Few-shot</td><td>Style and granularity matter</td><td>Anchors the bar</td><td>Examples leak</td></tr>
+      <tr><td>Chain-of-thought</td><td>Trade-off reasoning</td><td>Covers constraints</td><td>More tokens, drift</td></tr>
+      <tr><td>JSON schema</td><td>App must parse output</td><td>Stable shape</td><td>Shape without depth</td></tr>
+      <tr><td>Prompt chaining</td><td>Long job description</td><td>Separates extract from generate</td><td>Two calls, latency</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Rankings, averages out of 10</h2>
+  <table>
+    <caption>Three cases per technique</caption>
+    <thead>
+      <tr><th>Technique</th><th>Offline fixture</th><th>Live sample, 2026-11-17</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>json_schema</td><td>9.62</td><td>7.71</td></tr>
+      <tr><td>role_persona</td><td>8.79</td><td>8.45</td></tr>
+      <tr><td>few_shot</td><td>8.79</td><td>9.21</td></tr>
+      <tr><td>cot</td><td>8.79</td><td>9.45</td></tr>
+      <tr><td>chained</td><td>7.37</td><td>8.87</td></tr>
+      <tr><td>zero_shot</td><td>5.42</td><td>8.71</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review one-liners</h2>
+  <ul>
+    <li>“The course asked for five techniques; the app ships six.”</li>
+    <li>“JSON schema is the default because the parser needs a stable shape, not because it topped every ranking.”</li>
+    <li>“The offline fixture proves the harness. The live sample is three cases and favoured chain-of-thought.”</li>
+    <li>“The rubric scores shape and expected-concept coverage — not factual correctness or interview quality.”</li>
+    <li>“Prompt chaining costs an extra call; it buys visible requirement extraction.”</li>
+  </ul>
+
+  <h2>Evidence boundary</h2>
+  <p>Sources: <a href="../../docs/reference/PROMPTS.md">PROMPTS.md</a> and <a href="../../docs/reference/EVALUATION.md">EVALUATION.md</a>. The offline run uses a scripted provider. The live run is a small dated sample on <code>openai/gpt-6-luna</code>; rerun before making a quantitative claim. The rubric is 50% shape and 50% lexical concept coverage — it is not an LLM judge or human interview score.</p>
+
+  <footer>
+    <p><a href="../lessons/0002-prompt-techniques.html">Lesson 0002</a> · <a href="../lessons/0001-difficulty-and-settings.html">Lesson 0001</a> · <a href="../MISSION.md">Mission</a></p>
+  </footer>
+</main>
+</body>
+</html>

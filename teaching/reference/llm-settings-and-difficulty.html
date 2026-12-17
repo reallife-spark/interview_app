@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick reference — settings &amp; difficulty</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main>
+  <p class="eyebrow">Quick reference · print me</p>
+  <h1>Settings &amp; difficulty</h1>
+  <p class="mission">One page for the review: what each control is, where it lives, and what not to claim.</p>
+
+  <table>
+    <caption>Defaults from <code>src/interview_practice/config.py</code></caption>
+    <thead>
+      <tr><th>Control</th><th>Default</th><th>Where</th><th>What it changes</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Difficulty</td><td>medium</td><td>Prompt</td><td>Question complexity asked of the model: easy / medium / hard.</td></tr>
+      <tr><td>Temperature</td><td>0.7</td><td>Request</td><td>Randomness. Lower = more consistent; higher = more varied.</td></tr>
+      <tr><td>Top-p</td><td>1.0</td><td>Request</td><td>Nucleus sampling cutoff. Normally left at 1.0 in this app.</td></tr>
+      <tr><td>Hard output cap</td><td>1,200</td><td>Request</td><td>Maximum output tokens; a provider stop, not a style control.</td></tr>
+      <tr><td>Reasoning effort</td><td>none</td><td>Request</td><td>Reasoning budget when the model advertises support: low / medium / high.</td></tr>
+      <tr><td>Session canary</td><td>random per session</td><td>Prompt</td><td>Leak detector. Not a tunable model setting.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review one-liners</h2>
+  <ul>
+    <li>“Difficulty is in the prompt; sampling settings are in the API request.”</li>
+    <li>“The hard cap stops generation. Use Response style or fewer questions to shorten answers.”</li>
+    <li>“JSON schema is the default because the parser needs a stable shape — not because it won every evaluation.”</li>
+    <li>“The offline comparison demonstrates the harness. The live prompt sample is only three cases.”</li>
+    <li>“Different prompt hashes in the comparison come from fresh per-session canaries.”</li>
+  </ul>
+
+  <h2>Gotchas</h2>
+  <div class="callout warn">
+    <p>A truncated JSON reply is not automatically a schema failure. The app only repairs a validation failure; a cap-truncated reply is reported as a cap issue.</p>
+  </div>
+  <div class="callout warn">
+    <p>The scripted Demo provider does not emulate model sampling. Its five rows show request fields, not live model behaviour. Live comparison requires <code>OPENROUTER_API_KEY</code>.</p>
+  </div>
+
+  <h2>Evidence boundary</h2>
+  <p>Attribution for these claims: <a href="../../docs/user/USER_MANUAL.md">USER_MANUAL.md §7</a>, <a href="../../src/interview_practice/config.py">config.py</a>, <a href="../../src/interview_practice/session.py">session.py</a> and <a href="../../scripts/compare_settings.py">compare_settings.py</a>. No external OpenRouter parameter documentation is captured; see <a href="../RESOURCES.md">Resources → Gaps</a>.</p>
+
+  <footer>
+    <p><a href="../lessons/0001-difficulty-and-settings.html">Lesson 0001</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a></p>
+  </footer>
+</main>
+</body>
+</html>

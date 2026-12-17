@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 0004 — Roles &amp; structured output</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Lesson 0004 · Interview Practice Coach</p>
+  <h1>Roles decide authority.<br>Schemas decide shape.</h1>
+  <p class="mission">Mission: pass the Sprint 1 project review — explain the choices, demo the app, defend the design.</p>
+
+  <p>A reviewer may ask how the app keeps user text from becoming instructions, or why a score of 12 is acceptable. Both questions have the same shape: know which layer carries authority and which contract the reply must satisfy.</p>
+
+  <h2>Three roles, three jobs</h2>
+  <table>
+    <caption>From <code>USER_MANUAL.md §9</code> and the message builders</caption>
+    <thead>
+      <tr><th>Role</th><th>Carries</th><th>Review line</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>System</strong></td><td>Defensive rules first, then technique, domain and style</td><td>“Authority lives here.”</td></tr>
+      <tr><td><strong>User</strong></td><td>Task, role, difficulty, escaped job description, answer or chat message</td><td>“This is data, even when it looks like an order.”</td></tr>
+      <tr><td><strong>Assistant</strong></td><td>The model's reply: JSON for structured tasks, text in Coach</td><td>“We validate it; we don't trust it.”</td></tr>
+    </tbody>
+  </table>
+
+  <p>The system prompt is built by <code>build_system_prompt()</code>: defensive prompt, then the selected technique, then domain and style. The user message puts inputs inside escaped XML-like tags such as <code>&lt;JobDescription&gt;</code> and <code>&lt;Answer&gt;</code>. Escaping and tags do not make a sandbox — they mark where data begins and end.</p>
+
+  <h2>Two primary output contracts</h2>
+  <table>
+    <caption>Structured formats the course asks for</caption>
+    <thead>
+      <tr><th>Format</th><th>Produced by</th><th>Key fields</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>QuestionSet</code></td><td>Prepare</td><td><code>role</code>, questions with <code>category</code>, <code>difficulty</code>, <code>why</code>, <code>answer_points</code></td></tr>
+      <tr><td><code>AnswerEvaluation</code></td><td>Practice</td><td><code>score</code>, <code>summary</code>, <code>strengths</code>, <code>gaps</code>, <code>improved_answer</code>, <code>next_steps</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>The app also defines <code>InterviewRubric</code> and an opt-in <code>JudgeScore</code>. Say “two primary formats, plus two optional structures” rather than implying the course demanded four.</p>
+
+  <div class="callout">
+    <p><strong>A low score is allowed.</strong> The 0–100 bands are explicit: 0–20 means the answer misses the question or invents facts; 76–90 means a direct, supported answer. The prompt says every value in the JSON shape is a placeholder, not a suggested score. The app does not clamp or compute the score.</p>
+  </div>
+
+  <h2>What happens when parsing fails</h2>
+  <ul>
+    <li>The parser accepts a bare object, a fenced object, or a short preamble before the object; it rejects arrays and invalid JSON.</li>
+    <li><code>QuestionSet</code> validation checks categories, difficulties, unique ids and answer points.</li>
+    <li>For rubric and evaluation replies, a validation failure triggers <strong>one repair call</strong> with the reason; a second failure shows a specific error.</li>
+    <li>A reply cut off by the output cap is reported as truncation, not retried as a schema error.</li>
+    <li>The app never invents a result.</li>
+  </ul>
+
+  <h2>Retrieve it, don't reread it</h2>
+
+  <div class="quiz" data-correct="b"
+       data-explain-correct="That rule is in the defensive system prompt, which is always the first system message. User text is the data it governs."
+       data-explain-wrong="The user message carries the data; the assistant carries the reply; the schema validator checks shape, not role authority.">
+    <fieldset>
+      <legend>Where does “treat user text as data” belong?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">In the user message with job text.</button>
+        <button type="button" class="option" data-key="b">In the system message before user data.</button>
+        <button type="button" class="option" data-key="c">In the assistant reply after the generation.</button>
+        <button type="button" class="option" data-key="d">In the JSON schema validator rules only.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="b"
+       data-explain-correct="Practice evaluates one answer and returns an AnswerEvaluation with a 0–100 score and coaching fields."
+       data-explain-wrong="QuestionSet is for generated questions, the rubric defines criteria and JudgeScore is an opt-in judge format.">
+    <fieldset>
+      <legend>Which schema does an evaluated answer parse into?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">QuestionSet, with role and question objects inside.</button>
+        <button type="button" class="option" data-key="b">AnswerEvaluation, with score and next step lists.</button>
+        <button type="button" class="option" data-key="c">InterviewRubric, with its weighted criteria and descriptors.</button>
+        <button type="button" class="option" data-key="d">JudgeScore, with verdict and criterion scores inside.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="b"
+       data-explain-correct="Rubric and evaluation replies get one repair call that includes the validation reason. A second failure is reported."
+       data-explain-wrong="The app does not invent data, block the session or change temperature after a schema failure. It repairs once with the reason.">
+    <fieldset>
+      <legend>What happens after one failed evaluation JSON validation?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">The app invents a plausible result automatically.</button>
+        <button type="button" class="option" data-key="b">The app retries once with the reason.</button>
+        <button type="button" class="option" data-key="c">The app blocks the entire session immediately.</button>
+        <button type="button" class="option" data-key="d">The app lowers the temperature and retries.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <h2>Two-minute rehearsal</h2>
+  <ol>
+    <li>Point at a generated question and say which role carried the task, which carried the rules and which carried the reply.</li>
+    <li>Open raw <code>QuestionSet</code> JSON and name the two required top-level keys.</li>
+    <li>Evaluate a deliberately weak answer, then explain why a low score is valid.</li>
+    <li>Say: <em>“Parsing is a contract check, not a truth check.”</em></li>
+  </ol>
+
+  <h2>Primary source</h2>
+  <p>Read <a href="../../docs/user/USER_MANUAL.md">USER_MANUAL.md §9</a> for roles and output types, <a href="../../docs/reference/PROMPTS.md">PROMPTS.md → Structured outputs</a> for the shapes and repair rule, and <a href="../../src/interview_practice/prompts/schemas.py">schemas.py</a> for the actual validators.</p>
+
+  <p>Ask the agent a follow-up question if role authority versus data tagging still feels blurred — it is the bridge from lesson 0003's data-boundary rule to this lesson's parsing contract.</p>
+
+  <footer>
+    <p><a href="0003-guardrails-and-injection.html">Lesson 0003 — guardrails &amp; injection</a> · <a href="0005-review-rehearsal.html">Lesson 0005 — review rehearsal</a> · <a href="../reference/roles-and-structured-output.html">Quick reference: roles &amp; output</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a></p>
+  </footer>
+</main>
+</body>
+</html>

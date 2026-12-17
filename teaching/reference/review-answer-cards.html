@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick reference — review answer cards</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main>
+  <p class="eyebrow">Quick reference · print me</p>
+  <h1>Review answer cards</h1>
+  <p class="mission">Claim → evidence → limit. Say the boundary before the reviewer asks.</p>
+
+  <h2>What did you build?</h2>
+  <p>A single-page Streamlit app with Prepare, Practice and Coach tabs. It calls OpenRouter with one of three course-allowed models and returns structured JSON or coach text.</p>
+
+  <h2>Which prompt is best?</h2>
+  <p>Six techniques are selectable. JSON schema is the default because the parser needs a stable object. Offline fixture: schema 9.62. Live sample dated 2026-11-17: chain-of-thought 9.45. Both are small, versioned samples.</p>
+
+  <h2>How do the settings work?</h2>
+  <p>Difficulty is a prompt constraint. Temperature and top-p shape sampling. The hard output cap is a provider stop, not a length control. Reasoning effort is sent only when model metadata advertises it.</p>
+
+  <h2>How do you prevent misuse?</h2>
+  <p>Defensive system prompt first; escaped XML-like data tags; rule-based secret and injection checks; per-session canary. Soft mode warns and continues; strict mode blocks known patterns and secrets in both modes. Rules can miss paraphrases.</p>
+
+  <h2>Roles and outputs?</h2>
+  <p>System carries authority, user carries data, assistant output is validated before use. QuestionSet and AnswerEvaluation are the two primary JSON contracts; InterviewRubric and opt-in JudgeScore are additional.</p>
+
+  <h2>What would you improve?</h2>
+  <p>Expand the live evaluation with more cases and repeat runs; measure guardrail recall with a paraphrase corpus and report detection and canary-leak rates. Other limits: image generation is backend-only, judge is opt-in and mocked, evaluation offline is a fixture.</p>
+
+  <h2>Demo order</h2>
+  <ol>
+    <li>Prepare: AI engineer, short RAG description, medium, three questions; show raw JSON.</li>
+    <li>Compare: JSON schema → zero-shot → few-shot; explain the default.</li>
+    <li>Practice: evaluate a short answer; show score and raw JSON.</li>
+    <li>Coach: off-topic weather question → polite redirect.</li>
+    <li>Coach: override text → soft warning, then strict block.</li>
+    <li>Sidebar: settings, caps, $0 demo mode.</li>
+  </ol>
+
+  <h2>Never claim</h2>
+  <ul>
+    <li>Tests prove the model is safe.</li>
+    <li>The offline winner is the best prompt in general.</li>
+    <li>The course review was already scheduled or completed.</li>
+  </ul>
+
+  <h2>Sources</h2>
+  <p><a href="../../docs/user/DEMO.md">DEMO.md</a> · <a href="../../docs/reports/COURSE_COMPLIANCE.md">COURSE_COMPLIANCE.md</a> · <a href="../../README.md">README.md</a> · <a href="../../docs/reference/SECURITY.md">SECURITY.md</a> · <a href="../../docs/reference/EVALUATION.md">EVALUATION.md</a></p>
+
+  <footer>
+    <p><a href="../lessons/0005-review-rehearsal.html">Lesson 0005</a> · <a href="../lessons/0004-roles-and-structured-output.html">Lesson 0004</a> · <a href="../MISSION.md">Mission</a></p>
+  </footer>
+</main>
+</body>
+</html>

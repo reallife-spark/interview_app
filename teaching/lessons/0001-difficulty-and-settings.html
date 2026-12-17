@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 0001 — Difficulty &amp; settings</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Lesson 0001 · Interview Practice Coach</p>
+  <h1>Difficulty is a prompt choice.<br>Settings are request knobs.</h1>
+  <p class="mission">Mission: pass the Sprint 1 project review — explain the choices, demo the app, defend the design.</p>
+
+  <p>In the review you may be asked two different questions: “how do you make questions harder?” and “what happens when you turn up temperature?” They sound related. They are not. Difficulty lives in the instructions. Temperature, top-p and the output cap live in the API request.</p>
+
+  <h2>The distinction that matters</h2>
+  <table>
+    <caption>Where each control lives in this app</caption>
+    <thead>
+      <tr><th>Control</th><th>Lives in</th><th>Default</th><th>Review line</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Difficulty</td><td>Prompt: the <code>QuestionSet</code> request</td><td>medium</td><td>“It constrains the question itself, not the sampling.”</td></tr>
+      <tr><td>Temperature</td><td>Request setting</td><td>0.7</td><td>“Lower for consistency, higher for variety.”</td></tr>
+      <tr><td>Top-p</td><td>Request setting</td><td>1.0</td><td>“Nucleus sampling; usually left alone here.”</td></tr>
+      <tr><td>Hard output cap</td><td>Request setting</td><td>1,200</td><td>“A provider stop, not a length preference.”</td></tr>
+      <tr><td>Reasoning effort</td><td>Request setting, when supported</td><td>none</td><td>“Only enabled when the model advertises it.”</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <p><strong>Do not call the hard output cap a “length setting.”</strong> Lowering it can cut JSON mid-field. For shorter answers the app uses <em>Response style</em> or fewer questions.</p>
+  </div>
+
+  <h2>Read the offline evidence</h2>
+  <p>Run the comparison script and read the rows as request configurations, not as proof about model behaviour. The scripted demo provider does not emulate sampling.</p>
+  <pre><code>python3 scripts/compare_settings.py --demo</code></pre>
+  <table>
+    <caption>Illustrative offline configuration rows — prompt hashes differ each run (Demo provider)</caption>
+    <thead>
+      <tr><th>Name</th><th>Temperature</th><th>Top-p</th><th>Max tokens</th><th>Prompt hash</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>cool</td><td>0.2</td><td>1.0</td><td>600</td><td><code>ead346bd…</code></td></tr>
+      <tr><td>balanced</td><td>0.7</td><td>1.0</td><td>900</td><td><code>59d00c24…</code></td></tr>
+      <tr><td>hot</td><td>1.0</td><td>1.0</td><td>900</td><td><code>935e0e4c…</code></td></tr>
+      <tr><td>narrow</td><td>0.7</td><td>0.8</td><td>900</td><td><code>3621575b…</code></td></tr>
+      <tr><td>wide</td><td>0.7</td><td>1.0</td><td>1,200</td><td><code>5bdbdb75…</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <p><strong>Trap in the table:</strong> the prompt hashes differ even though the prompt template is fixed. Each engine gets a fresh random session canary, and the script hashes the full messages including that canary. Say this out loud in the review — it shows you read the code, not just the output.</p>
+  </div>
+
+  <h2>Retrieve it, don't reread it</h2>
+
+  <div class="quiz" data-correct="c"
+       data-explain-correct="Temperature is the app's primary randomness dial; top-p stays at 1.0 by default and the schema is untouched."
+       data-explain-wrong="Temperature changes the sample distribution. Difficulty, token budget and the session canary do not set randomness.">
+    <fieldset>
+      <legend>Which dial mainly changes randomness in this app?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">Canary, while top-p stays at its default.</button>
+        <button type="button" class="option" data-key="b">Max tokens, while top-p stays at default.</button>
+        <button type="button" class="option" data-key="c">Temperature, while top-p stays at its default.</button>
+        <button type="button" class="option" data-key="d">Difficulty, while top-p stays at its default.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="a"
+       data-explain-correct="The cap is a hard provider stop. It can truncate structured JSON; use Response style or fewer questions for shorter output."
+       data-explain-wrong="The cap does not shorten prose and does not change randomness or difficulty. It stops generation when the budget runs out.">
+    <fieldset>
+      <legend>What does lowering the hard output cap actually do?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">It cuts generation; prose length is unchanged.</button>
+        <button type="button" class="option" data-key="b">It raises generation; prose length is shorter.</button>
+        <button type="button" class="option" data-key="c">It changes generation; prose length is longer.</button>
+        <button type="button" class="option" data-key="d">It shortens generation; prose length is fixed.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="b"
+       data-explain-correct="The script hashes the full prompt messages, and each engine has a fresh per-session canary. The template itself is fixed."
+       data-explain-wrong="Model names and question counts are constant across the five rows. Settings change request fields, not the prompt template; the canary explains the hashes.">
+    <fieldset>
+      <legend>Why do the offline prompt hashes differ across the five rows?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">The model identity changes between comparison rows.</button>
+        <button type="button" class="option" data-key="b">The session canary changes between comparison rows.</button>
+        <button type="button" class="option" data-key="c">The settings block changes between comparison rows.</button>
+        <button type="button" class="option" data-key="d">The question count changes between comparison rows.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <h2>Two-minute rehearsal</h2>
+  <ol>
+    <li>Run <code>python3 scripts/compare_settings.py --demo</code>.</li>
+    <li>Before looking at the table, predict which row changes only randomness, which only the budget, and which only top-p.</li>
+    <li>Say the answer in one breath: <em>“Difficulty is a prompt constraint; temperature and top-p shape sampling; max tokens is a hard stop, not a length control.”</em></li>
+    <li>Add the caveat: <em>“The hash differences come from the per-session canary.”</em></li>
+  </ol>
+
+  <h2>Primary source</h2>
+  <p>Read <a href="../../docs/user/USER_MANUAL.md">USER_MANUAL.md, section 7 — Developer settings reference</a>. It is the app's own primary documentation and the source of the defaults in this lesson. An external OpenRouter parameter reference has not been captured; do not improvise one during the review.</p>
+
+  <p>If any of this feels shaky, ask the agent a follow-up question before the review — especially about why the canary is in the prompt hash.</p>
+
+  <footer>
+    <p><a href="0002-prompt-techniques.html">Lesson 0002 — prompt techniques</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a> · <a href="../reference/llm-settings-and-difficulty.html">Quick reference: settings &amp; difficulty</a></p>
+  </footer>
+</main>
+</body>
+</html>

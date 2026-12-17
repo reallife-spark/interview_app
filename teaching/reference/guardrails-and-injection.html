@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quick reference — guardrails &amp; injection</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+</head>
+<body>
+<main>
+  <p class="eyebrow">Quick reference · print me</p>
+  <h1>Guardrails &amp; injection</h1>
+  <p class="mission">Layer the defences, name the limits, demo both modes.</p>
+
+  <table>
+    <caption>Controls from <code>SECURITY.md</code></caption>
+    <thead>
+      <tr><th>Control</th><th>Behaviour</th><th>Limit</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Defensive system prompt</td><td>Interview-only scope; decline and redirect; user text is data</td><td>Model may ignore it</td></tr>
+      <tr><td>XML data boundaries</td><td>Escaped job description and answer inside tags</td><td>Not a sandbox</td></tr>
+      <tr><td>Injection detector</td><td>Matches known override, role-hijack and extraction patterns</td><td>Paraphrases can evade</td></tr>
+      <tr><td>Secret scanner</td><td>Blocks and redacts common credential shapes</td><td>Not full DLP</td></tr>
+      <tr><td>Canary</td><td>Per-session token checked in output</td><td>Detection only</td></tr>
+      <tr><td>Caps</td><td>20 calls, $0.50, 8,000 input chars, 1,200 output tokens</td><td>App limits, not billing</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Soft vs strict</h2>
+  <table>
+    <thead><tr><th>Finding</th><th>Soft (default)</th><th>Strict</th></tr></thead>
+    <tbody>
+      <tr><td>Known injection pattern</td><td>Warn and continue</td><td>Block the call</td></tr>
+      <tr><td>Secret shape</td><td>Blocked and redacted</td><td>Blocked and redacted</td></tr>
+      <tr><td>Canary in output</td><td>Redact and flag</td><td>Block the output</td></tr>
+      <tr><td>Off-topic request</td><td>Prompt-level refusal</td><td>Prompt-level refusal</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Review one-liners</h2>
+  <ul>
+    <li>“The defensive prompt is first; the selected technique is appended after it.”</li>
+    <li>“Off-topic refusal is prompt behaviour; the regex is not an off-topic classifier.”</li>
+    <li>“Soft warns and continues; strict blocks known patterns. Secrets are blocked in both.”</li>
+    <li>“The canary detects exact-token leakage for one session. It is not prevention.”</li>
+    <li>“Rule-based checks are a layer, not a security boundary.”</li>
+  </ul>
+
+  <h2>Residual risks to volunteer</h2>
+  <p>Paraphrased injections may evade detection. A model can ignore the defensive prompt. Safe refusals may still trigger an output warning. The public app has no user authentication; deployment controls and spend caps limit exposure. Session history is in memory only.</p>
+
+  <h2>Evidence boundary</h2>
+  <p>Sources: <a href="../../docs/reference/SECURITY.md">SECURITY.md</a>, <a href="../../docs/user/DEMO.md">DEMO.md</a>, <a href="../../tests/fixtures/red_team.json">red-team fixtures</a> and <a href="../../scripts/red_team_prompts.py">red_team_prompts.py</a>. <code>--demo</code> tests the rule pipeline offline; it never calls a model. Live refusal is demonstrated manually because model behaviour varies.</p>
+
+  <footer>
+    <p><a href="../lessons/0003-guardrails-and-injection.html">Lesson 0003</a> · <a href="../lessons/0002-prompt-techniques.html">Lesson 0002</a> · <a href="../MISSION.md">Mission</a></p>
+  </footer>
+</main>
+</body>
+</html>

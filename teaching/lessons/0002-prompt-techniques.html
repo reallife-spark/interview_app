@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 0002 — Prompt techniques</title>
+  <link rel="stylesheet" href="../assets/styles.css">
+  <script src="../assets/quiz.js" defer></script>
+</head>
+<body>
+<main>
+  <p class="eyebrow">Lesson 0002 · Interview Practice Coach</p>
+  <h1>Six prompts, one default,<br>and a result you must qualify.</h1>
+  <p class="mission">Mission: pass the Sprint 1 project review — explain the choices, demo the app, defend the design.</p>
+
+  <p>The course asks for at least five system prompts using different techniques. The app ships six. The reviewer may ask which one is best. The honest answer is not a single name: it is a default chosen for parsing, plus a comparison whose limits you can state.</p>
+
+  <h2>The six techniques, in one glance</h2>
+  <table>
+    <caption>From <code>PROMPTS.md</code></caption>
+    <thead>
+      <tr><th>Technique</th><th>Shape</th><th>Best for</th><th>Watch out for</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Zero-shot</td><td>Instructions only</td><td>A clean baseline</td><td>Shallow categories</td></tr>
+      <tr><td>Role / persona</td><td>Hiring-manager voice</td><td>Realism and seniority</td><td>Theatrical tone</td></tr>
+      <tr><td>Few-shot</td><td>Two compact examples</td><td>Style and granularity</td><td>Examples leaking into content</td></tr>
+      <tr><td>Chain-of-thought</td><td>Private reasoning, short visible rationale</td><td>Trade-off questions</td><td>More tokens; drift</td></tr>
+      <tr><td>JSON schema</td><td>Declared object shape</td><td>Reliable parsing</td><td>Shape without depth</td></tr>
+      <tr><td>Prompt chaining</td><td>Extract, then generate</td><td>Long job descriptions</td><td>Two calls; more latency</td></tr>
+    </tbody>
+  </table>
+
+  <p>These are not six competing answers to the same product question. They are six ways to structure the system message. The app lets you switch between them so the choice is visible in the review.</p>
+
+  <h2>What the evaluation actually ranked</h2>
+  <p>The harness runs three cases through every technique: RAG evaluation, behavioural collaboration and senior system design. It scores 50% shape and 50% expected-concept coverage.</p>
+  <table>
+    <caption>Averages out of 10 — offline fixture vs dated live sample</caption>
+    <thead>
+      <tr><th>Technique</th><th>Offline, 2026-11-16</th><th>Live, 2026-11-17</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>json_schema</code></td><td>9.62</td><td>7.71</td></tr>
+      <tr><td><code>role_persona</code></td><td>8.79</td><td>8.45</td></tr>
+      <tr><td><code>few_shot</code></td><td>8.79</td><td>9.21</td></tr>
+      <tr><td><code>cot</code></td><td>8.79</td><td>9.45</td></tr>
+      <tr><td><code>chained</code></td><td>7.37</td><td>8.87</td></tr>
+      <tr><td><code>zero_shot</code></td><td>5.42</td><td>8.71</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warn">
+    <p><strong>Two different claims.</strong> The offline run uses a scripted provider: it proves the parser, guardrails, budget and scoring path run, not that the model behaves that way. The live run is one dated sample of three cases and about $0.0058 — 18/18 rows valid. Neither is a general model-quality benchmark.</p>
+  </div>
+
+  <p>So why keep <code>json_schema</code> as the default? Because the parser needs a stable object, and because "winner" changes with the evidence. A reviewer who asks "best by what measure?" should get a clear answer: best for reliable parsing in this app; <code>cot</code> led the small live sample on content coverage.</p>
+
+  <h2>Retrieve it, don't reread it</h2>
+
+  <div class="quiz" data-correct="a"
+       data-explain-correct="JSON schema declares the object the parser expects. The other techniques change phrasing, examples or call structure."
+       data-explain-wrong="Examples, personas and reasoning change the wording or process. Only the JSON-schema variant declares the parsed object shape.">
+    <fieldset>
+      <legend>Which technique anchors output to a declared object shape?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">JSON-schema, with a strict declared object schema.</button>
+        <button type="button" class="option" data-key="b">Few-shot, with a strict declared object schema.</button>
+        <button type="button" class="option" data-key="c">Persona, with a strict declared object schema.</button>
+        <button type="button" class="option" data-key="d">Chain-of-thought, with a strict declared object schema.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="a"
+       data-explain-correct="Parsing stability is a product requirement; the live ranking came from only three cases on one date."
+       data-explain-wrong="The live sample ranked chain-of-thought first. The default is a parsing decision, not a claim of highest average score.">
+    <fieldset>
+      <legend>Why does the app keep JSON schema as the default?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">It parses cleanly; the sample was small.</button>
+        <button type="button" class="option" data-key="b">It scored highest; the sample was small.</button>
+        <button type="button" class="option" data-key="c">It moves quickest; the sample was small.</button>
+        <button type="button" class="option" data-key="d">It seems simplest; the sample was small.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-correct="a"
+       data-explain-correct="The offline fixture exercises the pipeline and scoring path. It cannot tell you how a live model reasons."
+       data-explain-wrong="Model quality needs a live run; parsing and guardrails are what the scripted provider can exercise.">
+    <fieldset>
+      <legend>What does the offline prompt evaluation validate?</legend>
+      <div class="options">
+        <button type="button" class="option" data-key="a">The parser and scoring path, not quality.</button>
+        <button type="button" class="option" data-key="b">Model quality in three runs, not parsing.</button>
+        <button type="button" class="option" data-key="c">The live provider timing, not the parser.</button>
+        <button type="button" class="option" data-key="d">The prompt length limits, not the parser.</button>
+      </div>
+    </fieldset>
+    <p class="feedback" aria-live="polite"></p>
+  </div>
+
+  <h2>Two-minute rehearsal</h2>
+  <ol>
+    <li>Name the six techniques without looking at the table.</li>
+    <li>Say: <em>“JSON schema is the default because the parser needs a stable shape.”</em></li>
+    <li>Add: <em>“The offline run proves the harness; the live sample is three cases and put chain-of-thought first.”</em></li>
+    <li>If asked for the better prompt, answer with the use case: few-shot for style, chain-of-thought for trade-offs, chaining for long job descriptions.</li>
+  </ol>
+
+  <h2>Primary source</h2>
+  <p>Read <a href="../../docs/reference/PROMPTS.md">PROMPTS.md</a> for the six templates and <a href="../../docs/reference/EVALUATION.md">EVALUATION.md</a> for the rubric, both rankings and their limits. To reproduce the offline ranking without touching tracked outputs:</p>
+  <pre><code>python3 scripts/evaluate_prompts.py --demo --out-dir /tmp/opencode/teach-eval-0002</code></pre>
+
+  <p>Ask the agent a follow-up question if the difference between a prompt technique and a model setting still feels blurry — that distinction is the bridge back to lesson 0001.</p>
+
+  <footer>
+    <p><a href="0001-difficulty-and-settings.html">Lesson 0001 — difficulty &amp; settings</a> · <a href="0003-guardrails-and-injection.html">Lesson 0003 — guardrails &amp; injection</a> · <a href="../reference/prompt-techniques.html">Quick reference: prompt techniques</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Resources</a></p>
+  </footer>
+</main>
+</body>
+</html>
